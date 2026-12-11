@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAMEYO GMAIL CORE</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0d;--panel:#13151b;--line:#292d38;--muted:#9299a8;--white:#f3f4f7;--accent:#d8dce7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% 0,#20232d 0,#090a0d 42%);color:var(--white);font:15px Segoe UI,Arial,sans-serif}
+header{padding:26px 32px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:22px;font-weight:800;letter-spacing:1.8px}.brand span{color:#9ca5b8}.tag{color:var(--muted);font-size:12px}
+main{max-width:1100px;margin:28px auto;padding:0 22px;display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.card{background:rgba(19,21,27,.96);border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 12px 40px #0005}
+h2{font-size:16px;margin:0 0 18px}label{display:block;color:#b7bdca;font-size:12px;margin:13px 0 6px}
+input,textarea,select{width:100%;background:#0c0e13;color:var(--white);border:1px solid #303542;border-radius:8px;padding:11px 12px;font:14px Segoe UI;outline:none}
+input:focus,textarea:focus{border-color:#8792aa}textarea{min-height:85px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btns{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+button{background:#e8eaf0;color:#101116;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}
+button.secondary{background:#242936;color:#e8eaf0;border:1px solid #343b4b}button:hover{filter:brightness(1.12)}
+.tabs{max-width:1100px;margin:22px auto 0;padding:0 22px;display:flex;gap:9px;flex-wrap:wrap}
+.tab-btn{background:#202430;color:#d8dce7;border:1px solid #343b4b}
+.tab-btn.active{background:#e8eaf0;color:#101116}
+.view{display:none}.view.active{display:block}
+.table-wrap{overflow-x:auto;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:#aeb5c4}td button{padding:6px 9px;font-size:12px}
+.empty{color:var(--muted);padding:22px;text-align:center;border:1px dashed var(--line);border-radius:9px}
+.credential-warning{color:#f0cf8b;background:#292315;border:1px solid #5d4b26;padding:12px;border-radius:9px;font-size:12px;line-height:1.5}
+.note{color:var(--muted);font-size:12px;line-height:1.55;margin-top:15px}.status{padding:12px;border-radius:9px;background:#0c0e13;border:1px solid var(--line);color:#c6ccda;font-size:13px;line-height:1.5}
+.list{display:grid;gap:9px}.item{padding:12px;border:1px solid var(--line);border-radius:9px;background:#0d0f14}.item b{display:block;font-size:13px;margin-bottom:4px}.item small{color:var(--muted)}
+footer{text-align:center;color:#737b8b;font-size:11px;padding:15px 20px 28px}
+@media(max-width:760px){main{grid-template-columns:1fr}header{padding:20px}.row{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div><div class="brand">FAMEYO <span>GMAIL</span> CORE</div><div class="tag">WINDOWS DESKTOP ACCOUNT SETUP ASSISTANT</div></div><div class="tag">v1.0</div></header>
+<nav class="tabs">
+<button class="tab-btn active" id="tabSetup" onclick="showTab('setup')">Подготовка аккаунта</button>
+<button class="tab-btn" id="tabAccounts" onclick="showTab('accounts')">Почты и пароли <span id="accountCount">0</span></button>
+</nav>
+<main id="setupView">
+<section class="card">
+<h2>Подготовка аккаунта Google</h2>
+<div class="row"><div><label>Имя</label><input id="first" placeholder="Имя"></div><div><label>Фамилия</label><input id="last" placeholder="Фамилия"></div></div>
+<div class="row"><div><label>Желаемый адрес Gmail</label><input id="mail" placeholder="example@gmail.com"></div><div><label>Пароль (сгенерировать локально)</label><input id="pass" type="text" placeholder="Нажми «Сгенерировать»"></div></div>
+<div class="row"><div><label>Дата рождения</label><input id="birth" type="date"></div><div><label>Пол (необязательно)</label><select id="gender"><option value="">Не указывать</option><option>Женский</option><option>Мужской</option><option>Другое</option></select></div></div>
+<label>Локальная заметка</label><textarea id="memo" placeholder="Напоминание для себя (не вводи секретные данные)"></textarea>
+<div class="btns"><button onclick="generate()">Сгенерировать пароль</button><button class="secondary" onclick="copyAll()">Копировать данные</button><button class="secondary" onclick="save()">Сохранить заметку</button><button onclick="saveAccount()">Добавить почту и пароль в список</button></div>
+<div class="btns"><button onclick="openSignup()">Открыть регистрацию Google</button><button class="secondary" onclick="openGmail()">Открыть Gmail</button></div>
+<p class="note">Приложение помогает подготовить данные для регистрации одного собственного аккаунта. Заполнение и отправка формы выполняются на сайте Google; CAPTCHA, телефонная проверка и другие проверки безопасности проходят вручную. Автоматическое массовое создание аккаунтов и обход защит не поддерживаются.</p>
+</section>
+<aside class="card">
+<h2>Рабочая панель</h2><div class="status" id="status">Готово к работе. Сгенерируй пароль или открой официальную страницу регистрации.</div>
+<h2 style="margin-top:22px">Сохранённые заметки</h2><div class="list" id="saved"><div class="item"><small>Пока нет сохранённых записей.</small></div></div>
+<div class="btns"><button class="secondary" onclick="exportNotes()">Экспорт JSON</button><button class="secondary" onclick="clearNotes()">Очистить заметки</button></div>
+<p class="note">Заметки хранятся локально в профиле приложения.</p>
+</aside>
+</main>
+<main id="accountsView" style="display:none;grid-template-columns:1fr">
+<section class="card">
+<h2>Сохранённые почты и пароли</h2>
+<div class="credential-warning">Внимание: пароли сохраняются локально в профиле Windows в незашифрованном виде. Не используй общий компьютер и не добавляй пароли от важных аккаунтов. Надёжнее хранить их в менеджере паролей.</div>
+<div class="btns">
+<input id="accountSearch" placeholder="Поиск по Gmail или имени" oninput="renderAccounts()" style="max-width:330px">
+<button class="secondary" onclick="exportAccounts()">Экспорт CSV</button>
+<button class="secondary" onclick="clearAccounts()">Удалить весь список</button>
+</div>
+<div class="table-wrap" id="accountsTable"></div>
+</section>
+</main><footer>FAMEYOSQUAD · FAMEYO GMAIL CORE</footer>
+<script>
+const $=id=>document.getElementById(id);
+function msg(t){$('status').textContent=t}
+function generate(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*_-';let p='';const a=new Uint32Array(20);crypto.getRandomValues(a);for(let n of a)p+=chars[n%chars.length];$('pass').value=p;msg('Пароль сгенерирован локально. Сохрани его в менеджере паролей.')}
+function openSignup(){location.href='https://accounts.google.com/signup';}
+function openGmail(){location.href='https://mail.google.com/';}
+async function copyAll(){const s=`Имя: ${$('first').value}\nФамилия: ${$('last').value}\nЖелаемый Gmail: ${$('mail').value}\nПароль: ${$('pass').value}\nДата рождения: ${$('birth').value}`;try{await navigator.clipboard.writeText(s);msg('Данные скопированы.');}catch(e){msg('Не удалось скопировать автоматически.');}}
+function getNotes(){try{return JSON.parse(localStorage.getItem('fameyo_gmail_notes')||'[]')}catch(e){return []}}
+function save(){const n={name:[$('first').value,$('last').value].filter(Boolean).join(' '),email:$('mail').value,birth:$('birth').value,memo:$('memo').value,created:new Date().toLocaleString()};if(!n.name&&!n.email&&!n.memo){msg('Сначала заполни хотя бы одно поле.');return}const a=getNotes();a.unshift(n);localStorage.setItem('fameyo_gmail_notes',JSON.stringify(a));render();msg('Заметка сохранена локально.')}
+function getAccounts(){try{return JSON.parse(localStorage.getItem('fameyo_gmail_accounts')||'[]')}catch(e){return []}}
+function saveAccount(){
+ const email=$('mail').value.trim(), password=$('pass').value;
+ if(!email || !/^[^\\s@]+@gmail\\.com$/i.test(email)){msg('Введи корректный адрес Gmail.');return}
+ if(!password){msg('Сначала сгенерируй или введи пароль.');return}
+ const a=getAccounts();
+ if(a.some(x=>x.email.toLowerCase()===email.toLowerCase())){msg('Этот адрес уже есть в списке.');return}
+ a.unshift({email,password,name:[$('first').value,$('last').value].filter(Boolean).join(' '),created:new Date().toLocaleString()});
+ localStorage.setItem('fameyo_gmail_accounts',JSON.stringify(a));renderAccounts();showTab('accounts');msg('Почта и пароль добавлены в локальный список.');
+}
+function showTab(which){
+ const setup=which==='setup';$('setupView').style.display=setup?'grid':'none';$('accountsView').style.display=setup?'none':'grid';
+ $('tabSetup').classList.toggle('active',setup);$('tabAccounts').classList.toggle('active',!setup);
+ if(!setup)renderAccounts();
+}
+function renderAccounts(){
+ const q=($('accountSearch')?.value||'').toLowerCase(), a=getAccounts().filter(x=>(x.email+' '+x.name).toLowerCase().includes(q));
+ $('accountCount').textContent=getAccounts().length;
+ $('accountsTable').innerHTML=a.length?'<table><thead><tr><th>Gmail</th><th>Имя</th><th>Пароль</th><th>Добавлено</th><th>Действия</th></tr></thead><tbody>'+a.map((x)=>`<tr><td class="email-address">${esc(x.email)}</td><td>${esc(x.name)}</td><td><span id="pw-${getAccounts().indexOf(x)}">••••••••</span> <button class="secondary" onclick="togglePassword(${getAccounts().indexOf(x)})">Показать</button></td><td>${esc(x.created)}</td><td><button class="secondary" onclick="copyAccount(${getAccounts().indexOf(x)})">Копировать</button><button class="secondary" onclick="deleteAccount(${getAccounts().indexOf(x)})">Удалить</button></td></tr>`).join('')+'</tbody></table>':'<div class="empty">Список пока пуст. Заполни адрес Gmail и пароль на вкладке подготовки, затем нажми «Добавить почту и пароль в список».</div>';
+}
+function togglePassword(i){const a=getAccounts(),el=$('pw-'+i);if(!el)return;const shown=el.textContent!=='••••••••';el.textContent=shown?'••••••••':a[i].password;}
+async function copyAccount(i){const x=getAccounts()[i];if(!x)return;try{await navigator.clipboard.writeText(x.email+'\\n'+x.password);msg('Почта и пароль скопированы.');}catch(e){msg('Не удалось скопировать данные.');}}
+function deleteAccount(i){const a=getAccounts();a.splice(i,1);localStorage.setItem('fameyo_gmail_accounts',JSON.stringify(a));renderAccounts();msg('Запись удалена.');}
+function clearAccounts(){if(confirm('Удалить все сохранённые почты и пароли?')){localStorage.removeItem('fameyo_gmail_accounts');renderAccounts();msg('Список очищен.');}}
+function exportAccounts(){const rows=[['Gmail','Name','Password','Added'],...getAccounts().map(x=>[x.email,x.name,x.password,x.created])];const csv=rows.map(r=>r.map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='fameyo_gmail_accounts.csv';a.click();URL.revokeObjectURL(url);}
+function render(){const a=getNotes();$('saved').innerHTML=a.length?a.map((n)=>`<div class="item"><b>${esc(n.email||n.name||'Заметка')}</b><small>${esc(n.name)} · ${esc(n.created)}<br>${esc(n.memo||'Без заметки')}</small></div>`).join(''):'<div class="item"><small>Пока нет сохранённых записей.</small></div>';renderAccounts();}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportNotes(){const b=new Blob([JSON.stringify(getNotes(),null,2)],{type:'application/json'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='fameyo_gmail_notes.json';a.click();URL.revokeObjectURL(u)}
+function clearNotes(){if(confirm('Удалить все локальные заметки?')){localStorage.removeItem('fameyo_gmail_notes');render();msg('Заметки очищены.')}}
+render();
+</script></body></html>
